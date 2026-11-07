@@ -47,6 +47,12 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localSt
 /* ลิงก์ตั้งค่าครั้งเดียว: …/kopass/#k=<รหัส> → จำลิงก์ในเครื่อง แล้วลบรหัสออกจากแถบที่อยู่ */
 (function(){var m=/^#k=([0-9a-f]{16,64})$/.exec(location.hash||"");if(!m)return;ls("kopass_url",UB+"?p=kosie&k="+m[1]);try{history.replaceState(null,"",location.pathname);}catch(e){location.hash="";}})();
 function open(u){var f=$("frame");f.onload=function(){var l=$("load");l.style.opacity="0";setTimeout(function(){l.style.display="none";},320);};f.src=u+(u.indexOf("?")>=0?"&":"?")+"app=1";setTimeout(function(){var l=$("load");l.style.opacity="0";setTimeout(function(){l.style.display="none";},320);},9000);}
+/* 7 พ.ย. 69 พี่ฝน "หน้า IPAD ยังไม่เปลี่ยน": โหลดหน้าใบส้มใหม่เมื่อ (1) ใบส้มขอ (มีเวอร์ชันใหม่ / กด 🔄) (2) กลับมาเปิดแอปหลังพักไว้เกิน 10 นาที */
+var HID=0;
+function reload(){var u=ls("kopass_url");if(!u)return;var l=$("load");l.style.display="flex";l.style.opacity="1";var f=$("frame");f.onload=function(){l.style.opacity="0";setTimeout(function(){l.style.display="none";},320);};f.src=u+(u.indexOf("?")>=0?"&":"?")+"app=1&t="+Date.now();setTimeout(function(){l.style.opacity="0";setTimeout(function(){l.style.display="none";},320);},9000);}
+window.addEventListener("message",function(e){var o=String(e.origin||"");if(!/(\.googleusercontent\.com|script\.google\.com)$/.test(o))return;if(e.data&&e.data.kopass==="reload")reload();});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){HID=Date.now();}else if(HID&&Date.now()-HID>600000){HID=0;reload();}else HID=0;});
+window.addEventListener("pageshow",function(e){if(e.persisted)reload();});
 var U=ls("kopass_url");
 if(U){open(U);}else{$("load").style.display="none";$("setup").style.display="flex";}
 $("kok").onclick=function(){var u=$("kin").value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/.+p=kosie/.test(u)){$("kin").style.borderColor="#E5484D";return;}ls("kopass_url",u);$("setup").style.display="none";$("load").style.display="flex";$("load").style.opacity="1";open(u);};
